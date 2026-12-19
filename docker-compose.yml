@@ -1,0 +1,12 @@
+services:
+  api:
+    build:
+      context: ./server
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./data:/app/data
+    environment:
+      PORT: 3001
+      DATA_DIR: /app/data
+    working_dir: /app
