@@ -26,6 +26,11 @@ import {
   totalGastado,
 } from '../lib/storage'
 import { etiquetaPeriodoActual } from '../lib/format'
+import {
+  agregarAlHistorial,
+  archivarPeriodoActual,
+  periodoTieneDatosParaArchivar,
+} from '../lib/historial'
 import type { AppSettings, AppState, Categoria, Gasto, GastoPrevisto } from '../types'
 
 type NuevoPlanInput = Pick<
@@ -250,22 +255,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const reiniciarPeriodo = useCallback(() => {
-    setState((prev) =>
-      prev
-        ? {
-            ...prev,
-            periodo: {
-              ...prev.periodo,
-              etiqueta: etiquetaPeriodoActual(),
-              ingreso: prev.periodo.ingreso ?? prev.periodo.sueldo,
-              sueldo: prev.periodo.ingreso ?? prev.periodo.sueldo,
-              inicio: new Date().toISOString(),
-            },
-            categorias: prev.categorias.map((c) => ({ ...c, gastado: 0 })),
-            gastos: [],
-          }
-        : prev,
-    )
+    setState((prev) => {
+      if (!prev) return prev
+      const historial = periodoTieneDatosParaArchivar(prev)
+        ? agregarAlHistorial(prev.historial, archivarPeriodoActual(prev))
+        : prev.historial
+      const ingreso = ingresoMes(prev.periodo)
+      return {
+        ...prev,
+        historial,
+        periodo: {
+          ...prev.periodo,
+          etiqueta: etiquetaPeriodoActual(),
+          ingreso,
+          sueldo: ingreso,
+          inicio: new Date().toISOString(),
+        },
+        categorias: prev.categorias.map((c) => ({ ...c, gastado: 0 })),
+        gastos: [],
+      }
+    })
   }, [])
 
   const actualizarSettings = useCallback((patch: Partial<AppSettings>) => {
@@ -281,9 +290,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const importarJson = useCallback((raw: string) => {
     try {
-      const parsed = JSON.parse(raw) as AppState
-      if (parsed.version !== 3 || !Array.isArray(parsed.categorias)) return false
-      const next = normalizarEstado(parsed)
+      const parsed = JSON.parse(raw) as Record<string, unknown>
+      const version = parsed.version
+      if (
+        (version !== 3 && version !== 4) ||
+        !Array.isArray(parsed.categorias)
+      ) {
+        return false
+      }
+      const next = normalizarEstado(parsed as unknown as AppState)
       setState(next)
       void saveStateAsync(next)
       return true

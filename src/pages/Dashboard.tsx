@@ -169,6 +169,20 @@ export function Dashboard() {
         </p>
       )}
 
+      <section className="card">
+        <Link to="/historial" className="hist-teaser">
+          <div>
+            <p className="hist-teaser__title">Historial y métricas</p>
+            <p className="muted small">
+              {state.historial.length > 0
+                ? `${state.historial.length} meses archivados · gráficas y detalle`
+                : 'Al cerrar el mes verás promedios y gastos pasados'}
+            </p>
+          </div>
+          <span className="pill">📊</span>
+        </Link>
+      </section>
+
       <section className="panel">
         <div className="section__head">
           <h2 className="section__title">Categorías</h2>

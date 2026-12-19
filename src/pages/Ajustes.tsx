@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import type { Moneda } from '../types'
 
@@ -79,8 +80,8 @@ export function Ajustes() {
       <section className="card">
         <h2 className="h3">Nuevo mes</h2>
         <p className="muted small">
-          Pone en cero los gastos del período y actualiza la etiqueta del mes. Los presupuestos de
-          las categorías se mantienen.
+          Guarda este mes en <strong>Historial</strong> (Ajustes → enlace abajo) y empieza en cero los gastos
+          del mes nuevo. Se mantienen sueldo y presupuestos de categorías.
         </p>
         <button
           type="button"
@@ -88,16 +89,19 @@ export function Ajustes() {
           onClick={() => {
             if (
               confirm(
-                '¿Iniciar un nuevo período? Se borrarán los gastos registrados (no el sueldo ni las categorías).',
+                '¿Cerrar este mes y empezar uno nuevo? El mes actual se archivará en Historial con todos tus gastos.',
               )
             ) {
               reiniciarPeriodo()
-              setMensaje('Período reiniciado')
+              setMensaje('Mes archivado. Puedes verlo en Historial.')
             }
           }}
         >
-          Reiniciar gastos del mes
+          Cerrar mes y empezar nuevo
         </button>
+        <Link to="/historial" className="btn btn--primary btn--block btn--spaced">
+          Ver historial de meses
+        </Link>
       </section>
 
       <section className="card">

@@ -70,7 +70,43 @@ export interface AportePlan {
   fecha: string
 }
 
+/** Resumen de una categoría al cerrar un mes (por si luego cambias o borras la categoría). */
+export interface CategoriaEnHistorial {
+  categoriaId: string
+  nombre: string
+  icono: string
+  color: string
+  presupuesto: number
+  gastado: number
+}
+
+/** Mes cerrado: ingresos, gastos y detalle guardados en el dispositivo. */
+export interface PeriodoHistorial {
+  id: string
+  etiqueta: string
+  ingreso: number
+  totalGastado: number
+  inicio: string
+  cerradoEn: string
+  gastos: Gasto[]
+  categorias: CategoriaEnHistorial[]
+}
+
 export interface AppState {
+  version: 4
+  periodo: Periodo
+  categorias: Categoria[]
+  gastos: Gasto[]
+  planes: GastoPrevisto[]
+  aportesPlanes: AportePlan[]
+  historial: PeriodoHistorial[]
+  settings: AppSettings
+  /** Marca de tiempo ISO del último guardado local (respaldo y sincronía IDB/localStorage) */
+  ultimaPersistencia?: string
+}
+
+/** Estado v3 sin historial (migración automática). */
+export interface AppStateV3 {
   version: 3
   periodo: Periodo
   categorias: Categoria[]
@@ -78,7 +114,6 @@ export interface AppState {
   planes: GastoPrevisto[]
   aportesPlanes: AportePlan[]
   settings: AppSettings
-  /** Marca de tiempo ISO del último guardado local (respaldo y sincronía IDB/localStorage) */
   ultimaPersistencia?: string
 }
 

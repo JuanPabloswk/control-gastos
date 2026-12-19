@@ -5,6 +5,7 @@ import type {
   AppSettings,
   AppStateV1,
   AppStateV2,
+  AppStateV3,
   Categoria,
   Gasto,
 } from '../types'
@@ -51,7 +52,7 @@ function normalizarPeriodo(
   return { ...periodo, ingreso, sueldo: ingreso - gastado }
 }
 
-function migrarV2aV3(v2: AppStateV2): AppState {
+function migrarV2aV3(v2: AppStateV2): AppStateV3 {
   const { version: _v, ...rest } = v2
   return {
     ...rest,
@@ -61,6 +62,10 @@ function migrarV2aV3(v2: AppStateV2): AppState {
   }
 }
 
+function migrarV3aV4(v3: AppStateV3): AppState {
+  return normalizarEstado({ ...v3, version: 4, historial: [] })
+}
+
 export function normalizarEstado(state: AppState): AppState {
   const gastos = ordenarGastosSiHaceFalta(state.gastos ?? [])
   const categorias = sincronizarGastado(state.categorias, gastos)
@@ -68,18 +73,19 @@ export function normalizarEstado(state: AppState): AppState {
   const planes = sincronizarPlanes(state.planes ?? [], aportesPlanes)
   return {
     ...state,
-    version: 3,
+    version: 4,
     gastos,
     categorias,
     planes,
     aportesPlanes,
+    historial: state.historial ?? [],
     periodo: normalizarPeriodo(state.periodo, categorias),
   }
 }
 
 export function emptyState(): AppState {
   return {
-    version: 3,
+    version: 4,
     periodo: {
       etiqueta: etiquetaPeriodoActual(),
       ingreso: 0,
@@ -90,6 +96,7 @@ export function emptyState(): AppState {
     gastos: [],
     planes: [],
     aportesPlanes: [],
+    historial: [],
     settings: defaultSettings,
   }
 }
@@ -135,11 +142,14 @@ function migrarDesdeV1(v1: AppStateV1): AppState {
 
 function hydrateFromJson(raw: string): AppState | null {
   const parsed = JSON.parse(raw) as Record<string, unknown>
-  if (parsed.version === 3 && Array.isArray(parsed.categorias)) {
+  if (parsed.version === 4 && Array.isArray(parsed.categorias)) {
     return normalizarEstado(parsed as unknown as AppState)
   }
+  if (parsed.version === 3 && Array.isArray(parsed.categorias)) {
+    return migrarV3aV4(parsed as unknown as AppStateV3)
+  }
   if (parsed.version === 2 && Array.isArray(parsed.categorias)) {
-    return normalizarEstado(migrarV2aV3(parsed as unknown as AppStateV2))
+    return migrarV3aV4(migrarV2aV3(parsed as unknown as AppStateV2))
   }
   return null
 }

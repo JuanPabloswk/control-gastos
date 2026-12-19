@@ -17,6 +17,12 @@ const Gasto = lazy(() => import('./pages/Gasto').then((m) => ({ default: m.Gasto
 const Ajustes = lazy(() =>
   import('./pages/Ajustes').then((m) => ({ default: m.Ajustes })),
 )
+const Historial = lazy(() =>
+  import('./pages/Historial').then((m) => ({ default: m.Historial })),
+)
+const HistorialDetalle = lazy(() =>
+  import('./pages/HistorialDetalle').then((m) => ({ default: m.HistorialDetalle })),
+)
 
 function PageFallback() {
   return <p className="page-fallback">Cargando…</p>
@@ -35,6 +41,8 @@ export default function App() {
               <Route path="planes/:planId/aporte" element={<PlanAporte />} />
               <Route path="gasto" element={<Gasto />} />
               <Route path="ajustes" element={<Ajustes />} />
+              <Route path="historial" element={<Historial />} />
+              <Route path="historial/:periodoId" element={<HistorialDetalle />} />
               <Route path="sistemas" element={<Navigate to="/categorias" replace />} />
               <Route path="movimiento" element={<Navigate to="/gasto" replace />} />
               <Route path="*" element={<Navigate to="/" replace />} />

@@ -6,12 +6,13 @@ const links = [
   { to: '/categorias', label: 'Categ.', icon: '📂', end: false, fab: false },
   { to: '/gasto', label: 'Gasto', icon: '+', end: false, fab: true },
   { to: '/planes', label: 'Planes', icon: '📅', end: false, fab: false },
+  { to: '/historial', label: 'Hist.', icon: '📊', end: false, fab: false },
   { to: '/ajustes', label: 'Más', icon: '⚙️', end: false, fab: false },
 ] as const
 
 export const BottomNav = memo(function BottomNav() {
   return (
-    <nav className="bottom-nav bottom-nav--5" aria-label="Navegación principal">
+    <nav className="bottom-nav bottom-nav--6" aria-label="Navegación principal">
       {links.map((link) =>
         link.fab ? (
           <NavLink
