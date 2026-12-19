@@ -1,6 +1,13 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useApp } from '../context/AppContext'
-import { formatMoney, porcentajeGastado, progresoBarra } from '../lib/format'
+import {
+  formatMoney,
+  formatMontoFromNumber,
+  formatMontoWhileTyping,
+  parseMontoInput,
+  porcentajeGastado,
+  progresoBarra,
+} from '../lib/format'
 import { ingresoMes, totalPresupuestado } from '../lib/storage'
 import { ProgressBar } from '../components/ProgressBar'
 
@@ -23,18 +30,12 @@ export function Categorias() {
 
   const asignadoVista = useMemo(() => {
     if (!mostrarForm || editId) return asignado
-    const draft = Number(presupuesto.replace(/,/g, '.'))
-    if (!Number.isFinite(draft) || draft < 0) return asignado
+    const draft = parseMontoInput(presupuesto, moneda)
+    if (draft === null) return asignado
     return asignado + draft
-  }, [asignado, editId, mostrarForm, presupuesto])
+  }, [asignado, editId, mostrarForm, moneda, presupuesto])
 
   const libre = ingreso - asignadoVista
-
-  function parsePresu(raw: string): number | null {
-    const n = Number(raw.replace(/,/g, '.'))
-    if (!Number.isFinite(n) || n < 0) return null
-    return n
-  }
 
   function onNombreChange(value: string) {
     setNombre(value)
@@ -42,9 +43,10 @@ export function Categorias() {
   }
 
   function onPresupuestoChange(value: string) {
-    setPresupuesto(value)
+    const formateado = formatMontoWhileTyping(value, moneda)
+    setPresupuesto(formateado)
     if (!editId) return
-    const presu = parsePresu(value)
+    const presu = parseMontoInput(formateado, moneda)
     if (presu !== null) actualizarCategoria(editId, { presupuesto: presu })
   }
 
@@ -59,8 +61,8 @@ export function Categorias() {
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
-    const presu = Number(presupuesto.replace(/,/g, '.'))
-    if (!nombre.trim() || !Number.isFinite(presu) || presu < 0) return
+    const presu = parseMontoInput(presupuesto, moneda)
+    if (!nombre.trim() || presu === null) return
 
     if (editId) {
       actualizarCategoria(editId, {
@@ -85,7 +87,7 @@ export function Categorias() {
     if (!c) return
     setEditId(id)
     setNombre(c.nombre)
-    setPresupuesto(String(c.presupuesto))
+    setPresupuesto(formatMontoFromNumber(c.presupuesto, moneda))
     setIcono(c.icono)
     setColor(c.color)
     setMostrarForm(true)
@@ -139,7 +141,7 @@ export function Categorias() {
           <label className="field">
             <span>Presupuesto del mes ({moneda})</span>
             <input
-              inputMode="decimal"
+              inputMode={moneda === 'COP' ? 'numeric' : 'decimal'}
               value={presupuesto}
               onChange={(e) => onPresupuestoChange(e.target.value)}
               placeholder="0"

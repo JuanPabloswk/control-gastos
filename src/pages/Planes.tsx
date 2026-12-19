@@ -1,7 +1,14 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
-import { formatFechaCorta, formatMoney, progresoBarra } from '../lib/format'
+import {
+  formatFechaCorta,
+  formatMoney,
+  formatMontoFromNumber,
+  formatMontoWhileTyping,
+  parseMontoInput,
+  progresoBarra,
+} from '../lib/format'
 import { cuotaMensualSugerida } from '../lib/planes'
 import { ProgressBar } from '../components/ProgressBar'
 
@@ -36,11 +43,11 @@ export function Planes() {
   const completados = useMemo(() => state.planes.filter((p) => p.completado), [state.planes])
 
   const cuotaPreview = useMemo(() => {
-    const total = Number(montoTotal.replace(/,/g, '.'))
+    const total = parseMontoInput(montoTotal, moneda)
     const plazos = Number(numPlazos)
-    if (!Number.isFinite(total) || total <= 0 || !Number.isFinite(plazos) || plazos < 1) return null
+    if (total === null || total <= 0 || !Number.isFinite(plazos) || plazos < 1) return null
     return cuotaMensualSugerida(total, plazos)
-  }, [montoTotal, numPlazos])
+  }, [moneda, montoTotal, numPlazos])
 
   function resetForm() {
     setNombre('')
@@ -55,9 +62,9 @@ export function Planes() {
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
-    const total = Number(montoTotal.replace(/,/g, '.'))
+    const total = parseMontoInput(montoTotal, moneda)
     const plazos = Math.max(1, Math.floor(Number(numPlazos)))
-    if (!nombre.trim() || !Number.isFinite(total) || total <= 0 || !fechaObjetivo) return
+    if (!nombre.trim() || total === null || total <= 0 || !fechaObjetivo) return
 
     const payload = {
       nombre: nombre.trim(),
@@ -79,7 +86,7 @@ export function Planes() {
     if (!p) return
     setEditId(id)
     setNombre(p.nombre)
-    setMontoTotal(String(p.montoTotal))
+    setMontoTotal(formatMontoFromNumber(p.montoTotal, moneda))
     setFechaObjetivo(p.fechaObjetivo)
     setNumPlazos(String(p.numPlazos))
     setIcono(p.icono)
@@ -116,9 +123,10 @@ export function Planes() {
           <label className="field">
             <span>Monto total ({moneda})</span>
             <input
-              inputMode="decimal"
+              inputMode={moneda === 'COP' ? 'numeric' : 'decimal'}
               value={montoTotal}
-              onChange={(e) => setMontoTotal(e.target.value)}
+              onChange={(e) => setMontoTotal(formatMontoWhileTyping(e.target.value, moneda))}
+              placeholder={moneda === 'COP' ? 'Ej. 1.200.000' : '0'}
               required
             />
           </label>

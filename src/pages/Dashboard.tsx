@@ -4,6 +4,9 @@ import { useApp } from '../context/AppContext'
 import {
   formatFecha,
   formatMoney,
+  formatMontoFromNumber,
+  formatMontoWhileTyping,
+  parseMontoInput,
   porcentajeGastado,
   progresoBarra,
 } from '../lib/format'
@@ -42,32 +45,27 @@ export function Dashboard() {
 
   const saludo = nombreUsuario.trim() ? `Hola, ${nombreUsuario.trim()}` : 'Tu presupuesto'
   function abrirSueldo() {
-    setSueldoInput(ingreso > 0 ? String(ingreso) : '')
+    setSueldoInput(ingreso > 0 ? formatMontoFromNumber(ingreso, moneda) : '')
     setEditSueldo(true)
   }
 
-  function parseMonto(raw: string): number | null {
-    const valor = Number(raw.replace(/,/g, '.'))
-    if (!Number.isFinite(valor) || valor < 0) return null
-    return valor
-  }
-
   function onSueldoInputChange(raw: string) {
-    setSueldoInput(raw)
-    const valor = parseMonto(raw)
+    const formateado = formatMontoWhileTyping(raw, moneda)
+    setSueldoInput(formateado)
+    const valor = parseMontoInput(formateado, moneda)
     if (valor !== null) establecerSueldo(valor)
   }
 
   function guardarSueldo(e: FormEvent) {
     e.preventDefault()
-    const valor = parseMonto(sueldoInput)
+    const valor = parseMontoInput(sueldoInput, moneda)
     if (valor !== null) establecerSueldo(valor)
     setEditSueldo(false)
   }
 
   const ingresoVista =
     editSueldo && sueldoInput.trim() !== ''
-      ? (parseMonto(sueldoInput) ?? ingreso)
+      ? (parseMontoInput(sueldoInput, moneda) ?? ingreso)
       : ingreso
   const sinAsignarVista = ingresoVista - asignado
   const usoSueldoVista =
@@ -140,10 +138,10 @@ export function Dashboard() {
             <label className="field">
               <span>Monto del sueldo ({moneda})</span>
               <input
-                inputMode="decimal"
+                inputMode={moneda === 'COP' ? 'numeric' : 'decimal'}
                 value={sueldoInput}
                 onChange={(e) => onSueldoInputChange(e.target.value)}
-                placeholder="Ej. 2500000"
+                placeholder={moneda === 'COP' ? 'Ej. 2.500.000' : 'Ej. 2,500.00'}
                 autoFocus
                 required
               />

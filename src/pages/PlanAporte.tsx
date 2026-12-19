@@ -1,7 +1,13 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
-import { formatFechaCorta, formatMoney } from '../lib/format'
+import {
+  formatFechaCorta,
+  formatMoney,
+  formatMontoFromNumber,
+  formatMontoWhileTyping,
+  parseMontoInput,
+} from '../lib/format'
 
 export function PlanAporte() {
   const { planId } = useParams<{ planId: string }>()
@@ -30,13 +36,17 @@ export function PlanAporte() {
   const id = plan.id
 
   function usarCuotaSugerida() {
-    if (siguiente) setMonto(String(siguiente.monto))
-    else if (restante > 0) setMonto(String(restante))
+    if (siguiente) setMonto(formatMontoFromNumber(siguiente.monto, moneda))
+    else if (restante > 0) setMonto(formatMontoFromNumber(restante, moneda))
   }
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
-    const valor = Number(monto.replace(/,/g, '.'))
+    const valor = parseMontoInput(monto, moneda)
+    if (valor === null) {
+      setError('Ingresa un monto válido')
+      return
+    }
     const err = registrarAportePlan(id, valor, nota)
     if (err) {
       setError(err)
@@ -76,9 +86,9 @@ export function PlanAporte() {
         <label className="field">
           <span>Monto del ahorro ({moneda})</span>
           <input
-            inputMode="decimal"
+            inputMode={moneda === 'COP' ? 'numeric' : 'decimal'}
             value={monto}
-            onChange={(e) => setMonto(e.target.value)}
+            onChange={(e) => setMonto(formatMontoWhileTyping(e.target.value, moneda))}
             placeholder="0"
             required
           />

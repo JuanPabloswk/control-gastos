@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
-import { formatMoney } from '../lib/format'
+import { formatMoney, formatMontoWhileTyping, parseMontoInput } from '../lib/format'
 import { restanteCategoria } from '../lib/storage'
 
 export function Gasto() {
@@ -15,7 +15,11 @@ export function Gasto() {
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
-    const valor = Number(monto.replace(/,/g, '.'))
+    const valor = parseMontoInput(monto, moneda)
+    if (valor === null) {
+      setError('Ingresa un monto válido')
+      return
+    }
     const err = registrarGasto(categoriaId, valor, nota)
     if (err) {
       setError(err)
@@ -74,10 +78,10 @@ export function Gasto() {
         <label className="field">
           <span>Monto ({moneda})</span>
           <input
-            inputMode="decimal"
+            inputMode={moneda === 'COP' ? 'numeric' : 'decimal'}
             value={monto}
-            onChange={(e) => setMonto(e.target.value)}
-            placeholder="0"
+            onChange={(e) => setMonto(formatMontoWhileTyping(e.target.value, moneda))}
+            placeholder={moneda === 'COP' ? '0' : '0'}
             required
           />
         </label>
