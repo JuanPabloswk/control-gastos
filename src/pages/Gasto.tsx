@@ -7,6 +7,7 @@ import {
   formatMontoWhileTyping,
   parseMontoInput,
 } from '../lib/format'
+import { CategoriaPicker } from '../components/CategoriaPicker'
 import { restanteCategoria } from '../lib/storage'
 import type { Categoria, Gasto as GastoRecord } from '../types'
 
@@ -113,17 +114,13 @@ export function Gasto() {
       </header>
 
       <form className="card form" onSubmit={onSubmit}>
-        <label className="field">
-          <span>Categoría</span>
-          <select value={categoriaId} onChange={(e) => setCategoriaId(e.target.value)} required>
-            {state.categorias.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.icono} {c.nombre} — quedan{' '}
-                {formatMoney(restanteSiEditas(c, editando, c.id), moneda)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <CategoriaPicker
+          categorias={state.categorias}
+          value={categoriaId}
+          onChange={setCategoriaId}
+          moneda={moneda}
+          restantePara={(c) => restanteSiEditas(c, editando, c.id)}
+        />
 
         {cat && (
           <p className="muted small">
