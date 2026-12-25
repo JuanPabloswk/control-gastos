@@ -83,14 +83,12 @@ export function Gasto() {
 
   if (modoEdicion && cargado && !editando) {
     return (
-      <div className="page">
-        <header className="page-header">
-          <button type="button" className="btn btn--ghost back" onClick={() => navigate('/')}>
-            ← Volver
-          </button>
+      <div className="page page--gasto">
+        <GastoToolbar onBack={() => navigate('/')} />
+        <header className="page-header page-header--compact">
           <h1>Editar gasto</h1>
         </header>
-        <p className="muted">No encontramos ese gasto. Puede que ya se haya eliminado o el mes se haya cerrado.</p>
+        <p className="page-header__lead">No encontramos ese gasto. Puede que ya se haya eliminado o el mes se haya cerrado.</p>
         <LinkBtn to="/">Ir al inicio</LinkBtn>
       </div>
     )
@@ -100,41 +98,45 @@ export function Gasto() {
   const restante = cat ? restanteSiEditas(cat, editando, categoriaId) : 0
 
   return (
-    <div className="page">
-      <header className="page-header">
-        <button type="button" className="btn btn--ghost back" onClick={() => navigate(-1)}>
-          ← Volver
-        </button>
+    <div className="page page--gasto">
+      <GastoToolbar onBack={() => navigate(-1)} />
+      <header className="page-header page-header--compact">
         <h1>{modoEdicion ? 'Editar gasto' : 'Registrar gasto'}</h1>
-        <p className="muted">
+        <p className="page-header__lead">
           {modoEdicion
             ? 'Cambia la categoría o el monto; el presupuesto se recalcula al guardar.'
-            : 'El monto se descuenta del presupuesto de la categoría que elijas.'}
+            : 'Elige una categoría y anota cuánto gastaste.'}
         </p>
       </header>
 
-      <form className="card form" onSubmit={onSubmit}>
-        <CategoriaPicker
-          categorias={state.categorias}
-          value={categoriaId}
-          onChange={setCategoriaId}
-          moneda={moneda}
-          restantePara={(c) => restanteSiEditas(c, editando, c.id)}
-        />
+      <form className="form form--gasto" onSubmit={onSubmit}>
+        <section className="card card--section">
+          <CategoriaPicker
+            categorias={state.categorias}
+            value={categoriaId}
+            onChange={setCategoriaId}
+            moneda={moneda}
+            restantePara={(c) => restanteSiEditas(c, editando, c.id)}
+          />
 
-        {cat && (
-          <p className="muted small">
-            Presupuesto: <strong>{formatMoney(cat.presupuesto, moneda)}</strong> · Gastado:{' '}
-            <strong>{formatMoney(cat.gastado, moneda)}</strong>
-            {modoEdicion && editando?.categoriaId === cat.id && (
-              <> · Este gasto: <strong>{formatMoney(editando.monto, moneda)}</strong></>
-            )}
-            {cat.presupuesto > 0 && restante < 0 && (
-              <span className="amount--neg"> · Excedido en {formatMoney(-restante, moneda)}</span>
-            )}
-          </p>
-        )}
+          {cat && (
+            <p className="gasto-cat-resumen">
+              Presupuesto: <strong>{formatMoney(cat.presupuesto, moneda)}</strong> · Gastado:{' '}
+              <strong>{formatMoney(cat.gastado, moneda)}</strong>
+              {modoEdicion && editando?.categoriaId === cat.id && (
+                <>
+                  {' '}
+                  · Este gasto: <strong>{formatMoney(editando.monto, moneda)}</strong>
+                </>
+              )}
+              {cat.presupuesto > 0 && restante < 0 && (
+                <span className="amount--neg"> · Excedido en {formatMoney(-restante, moneda)}</span>
+              )}
+            </p>
+          )}
+        </section>
 
+        <section className="card card--section">
         <label className="field">
           <span>Monto ({moneda})</span>
           <input
@@ -156,11 +158,29 @@ export function Gasto() {
         </label>
 
         {error && <p className="error">{error}</p>}
+        </section>
 
-        <button type="submit" className="btn btn--primary btn--block" disabled={modoEdicion && !cargado}>
+        <button
+          type="submit"
+          className="btn btn--primary btn--block btn--lg"
+          disabled={modoEdicion && !cargado}
+        >
           {modoEdicion ? 'Guardar cambios' : 'Guardar gasto'}
         </button>
       </form>
+    </div>
+  )
+}
+
+function GastoToolbar({ onBack }: { onBack: () => void }) {
+  return (
+    <div className="page-toolbar">
+      <button type="button" className="btn btn--glass page-toolbar__back" onClick={onBack}>
+        <span className="page-toolbar__chev" aria-hidden>
+          ←
+        </span>
+        Volver
+      </button>
     </div>
   )
 }

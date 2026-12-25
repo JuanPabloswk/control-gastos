@@ -43,15 +43,15 @@ export const CategoriaPicker = memo(function CategoriaPicker({
                   ✓
                 </span>
               )}
-              <span className="cat-picker__icon" aria-hidden>
-                {c.icono}
+              <span className="cat-picker__icon-wrap" aria-hidden>
+                <span className="cat-picker__icon">{c.icono}</span>
               </span>
               <span className="cat-picker__name">{c.nombre}</span>
               <span className="cat-picker__restante">
                 {c.presupuesto > 0 ? (
                   <>
-                    Quedan{' '}
-                    <strong className={over ? 'amount--neg' : undefined}>
+                    <span className="cat-picker__restante-label">Quedan </span>
+                    <strong className={over ? 'cat-picker__amount--over' : 'cat-picker__amount'}>
                       {formatMoney(Math.max(0, restante), moneda)}
                     </strong>
                     {over && (
@@ -62,7 +62,9 @@ export const CategoriaPicker = memo(function CategoriaPicker({
                     )}
                   </>
                 ) : (
-                  <span className="muted">Sin tope · {formatMoney(c.gastado, moneda)} gastado</span>
+                  <span className="cat-picker__sin-tope">
+                    Sin tope · {formatMoney(c.gastado, moneda)} gastado
+                  </span>
                 )}
               </span>
               {c.presupuesto > 0 && (
