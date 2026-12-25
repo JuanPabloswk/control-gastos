@@ -23,6 +23,7 @@ import {
   loadStateAsync,
   normalizarEstado,
   saveStateAsync,
+  sincronizarGastado,
   totalGastado,
 } from '../lib/storage'
 import { etiquetaPeriodoActual } from '../lib/format'
@@ -45,6 +46,12 @@ interface AppContextValue {
   actualizarCategoria: (id: string, patch: Partial<Categoria>) => void
   eliminarCategoria: (id: string) => void
   registrarGasto: (categoriaId: string, monto: number, nota: string) => string | null
+  actualizarGasto: (
+    gastoId: string,
+    categoriaId: string,
+    monto: number,
+    nota: string,
+  ) => string | null
   agregarPlanPrevisto: (input: NuevoPlanInput) => void
   actualizarPlanPrevisto: (id: string, patch: Partial<NuevoPlanInput>) => void
   eliminarPlanPrevisto: (id: string) => void
@@ -200,6 +207,42 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [],
   )
 
+  const actualizarGasto = useCallback(
+    (gastoId: string, categoriaId: string, monto: number, nota: string) => {
+      if (!Number.isFinite(monto) || monto <= 0) return 'El monto debe ser mayor que cero'
+
+      let error: string | null = null
+      setState((prev) => {
+        if (!prev) return prev
+        if (!prev.gastos.some((g) => g.id === gastoId)) {
+          error = 'Gasto no encontrado'
+          return prev
+        }
+        if (!prev.categorias.some((c) => c.id === categoriaId)) {
+          error = 'Categoría no encontrada'
+          return prev
+        }
+
+        const gastos = prev.gastos.map((g) =>
+          g.id === gastoId
+            ? { ...g, categoriaId, monto, nota: nota.trim() }
+            : g,
+        )
+        const categorias = sincronizarGastado(prev.categorias, gastos)
+        const ingreso = ingresoMes(prev.periodo)
+        const gastadoTotal = totalGastado(categorias)
+        return {
+          ...prev,
+          periodo: { ...prev.periodo, ingreso, sueldo: ingreso - gastadoTotal },
+          categorias,
+          gastos,
+        }
+      })
+      return error
+    },
+    [],
+  )
+
   const agregarPlanPrevisto = useCallback((input: NuevoPlanInput) => {
     const plan = construirPlan(input)
     setState((prev) =>
@@ -323,6 +366,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       actualizarCategoria,
       eliminarCategoria,
       registrarGasto,
+      actualizarGasto,
       agregarPlanPrevisto,
       actualizarPlanPrevisto,
       eliminarPlanPrevisto,
@@ -340,6 +384,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       actualizarCategoria,
       eliminarCategoria,
       registrarGasto,
+      actualizarGasto,
       agregarPlanPrevisto,
       actualizarPlanPrevisto,
       eliminarPlanPrevisto,

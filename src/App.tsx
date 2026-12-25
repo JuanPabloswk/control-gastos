@@ -39,6 +39,7 @@ export default function App() {
               <Route path="categorias" element={<Categorias />} />
               <Route path="planes" element={<Planes />} />
               <Route path="planes/:planId/aporte" element={<PlanAporte />} />
+              <Route path="gasto/:gastoId" element={<Gasto />} />
               <Route path="gasto" element={<Gasto />} />
               <Route path="ajustes" element={<Ajustes />} />
               <Route path="historial" element={<Historial />} />

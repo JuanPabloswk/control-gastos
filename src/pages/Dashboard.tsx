@@ -15,7 +15,6 @@ import {
   restanteCategoria,
   totalGastado,
   totalPresupuestado,
-  ultimosGastos,
 } from '../lib/storage'
 import { planesActivos } from '../lib/planes'
 import { ProgressBar } from '../components/ProgressBar'
@@ -34,7 +33,7 @@ export function Dashboard() {
     [state.categorias],
   )
   const gastado = useMemo(() => totalGastado(state.categorias), [state.categorias])
-  const recientes = useMemo(() => ultimosGastos(state.gastos), [state.gastos])
+  const gastosMes = state.gastos
   const planesVista = useMemo(() => planesActivos(state.planes).slice(0, 3), [state.planes])
 
   const nombresCat = useMemo(() => {
@@ -274,8 +273,8 @@ export function Dashboard() {
       </section>
 
       <section className="panel">
-        <h2 className="section__title">Gastos recientes</h2>
-        {recientes.length === 0 ? (
+        <h2 className="section__title">Gastos del mes</h2>
+        {gastosMes.length === 0 ? (
           <div className="empty-state">
             <span className="empty-state__icon" aria-hidden>
               🧾
@@ -290,18 +289,22 @@ export function Dashboard() {
           </div>
         ) : (
           <ul className="mov-list">
-            {recientes.map((g) => (
-              <li key={g.id} className="mov-list__item">
-                <span className="badge badge--out" aria-hidden>
-                  ↑
-                </span>
-                <div>
-                  <p className="mov-list__title">
-                    {nombresCat.get(g.categoriaId) ?? 'Categoría'} · {g.nota || 'Sin descripción'}
-                  </p>
-                  <p className="muted small">{formatFecha(g.fecha)}</p>
-                </div>
-                <span className="amount amount--neg">−{formatMoney(g.monto, moneda)}</span>
+            {gastosMes.map((g) => (
+              <li key={g.id}>
+                <Link to={`/gasto/${g.id}`} className="mov-list__item mov-list__item--link">
+                  <span className="badge badge--out" aria-hidden>
+                    ↑
+                  </span>
+                  <div>
+                    <p className="mov-list__title">
+                      {nombresCat.get(g.categoriaId) ?? 'Categoría'} · {g.nota || 'Sin descripción'}
+                    </p>
+                    <p className="muted small">
+                      {formatFecha(g.fecha)} · Toca para editar
+                    </p>
+                  </div>
+                  <span className="amount amount--neg">−{formatMoney(g.monto, moneda)}</span>
+                </Link>
               </li>
             ))}
           </ul>
